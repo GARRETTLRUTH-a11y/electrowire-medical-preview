@@ -1,0 +1,10 @@
+{
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/IFU", "destination": "/ifu", "permanent": true },
+    { "source": "/Ifu", "destination": "/ifu", "permanent": true },
+    { "source": "/IfU", "destination": "/ifu", "permanent": true },
+    { "source": "/iFU", "destination": "/ifu", "permanent": true },
+    { "source": "/ifu.html", "destination": "/ifu", "permanent": true }
+  ]
+}

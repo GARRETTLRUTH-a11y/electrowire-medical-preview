@@ -434,7 +434,7 @@ footer{ background:var(--hero-bg); color:var(--hero-text); }
           <a href="https://x.com/ElectroWire_Med" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>X</a>
         </div>
       </div>
-      <form onsubmit="return false;">
+      <form id="contactSendForm">
         <div class="form-grid">
           <div class="form-field"><label for="fname">First name</label><input id="fname" type="text" name="fname" autocomplete="given-name"></div>
           <div class="form-field"><label for="lname">Last name</label><input id="lname" type="text" name="lname" autocomplete="family-name"></div>
@@ -448,10 +448,11 @@ footer{ background:var(--hero-bg); color:var(--hero-text); }
           <div class="form-field"><label for="phone">Phone</label><input id="phone" type="tel" name="phone" autocomplete="tel"></div>
           <div class="form-field full"><label for="message">Message</label><textarea id="message" name="message"></textarea></div>
         </div>
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="position:absolute; left:-9999px; width:1px; height:1px;" aria-hidden="true">
         <div class="hero-cta" style="margin-top:1.5rem;">
           <button type="submit" class="btn btn-primary" style="border:none;">Send</button>
         </div>
-        <p class="form-note">This form will be connected to a live inbox during development &mdash; it does not submit yet.</p>
+        <p class="form-note" id="formStatus" role="status"></p>
       </form>
     </div>
   </section>
@@ -520,6 +521,52 @@ function triageTo(role){
   var form = document.getElementById('contactForm');
   if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+
+function initContactForm(){
+  var form = document.getElementById('contactSendForm');
+  if (!form) return;
+  var statusEl = document.getElementById('formStatus');
+  var btn = form.querySelector('button[type="submit"]');
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var data = {
+      fname: form.fname.value,
+      lname: form.lname.value,
+      role: form.role.value,
+      email: form.email.value,
+      phone: form.phone.value,
+      message: form.message.value,
+      _gotcha: form._gotcha.value
+    };
+    var originalLabel = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Sending\u2026';
+    statusEl.style.color = '';
+    statusEl.textContent = '';
+    fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    }).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(body){ return { ok: r.ok, body: body }; });
+    }).then(function(res){
+      if (res.ok) {
+        form.reset();
+        statusEl.textContent = 'Thanks \u2014 your message has been sent. We will be in touch soon.';
+      } else {
+        statusEl.style.color = '#B3261E';
+        statusEl.textContent = (res.body && res.body.error) || 'Something went wrong. Please email info@electrowiremedical.com directly.';
+      }
+    }).catch(function(){
+      statusEl.style.color = '#B3261E';
+      statusEl.textContent = 'Something went wrong. Please email info@electrowiremedical.com directly.';
+    }).finally(function(){
+      btn.disabled = false;
+      btn.textContent = originalLabel;
+    });
+  });
+}
+document.addEventListener('DOMContentLoaded', initContactForm);
 
 </script>
 

@@ -3,7 +3,8 @@
 // Variables (Settings -> Environment Variables) -- never commit real keys:
 //
 //   RESEND_API_KEY    (required) API key from resend.com
-//   CONTACT_TO_EMAIL   (optional) where inquiries land, defaults to info@electrowiremedical.com
+//   CONTACT_TO_EMAIL   (optional) where inquiries land, defaults to info@electrowiremedical.com.
+//                       Comma-separate multiple addresses, e.g. "a@x.com, b@x.com"
 //   CONTACT_FROM_EMAIL (optional) verified sender, defaults to Resend's shared
 //                       onboarding@resend.dev address, which works with zero
 //                       domain setup -- swap in a verified address once a
@@ -54,7 +55,10 @@ module.exports = async (req, res) => {
     return;
   }
 
-  const toAddress = process.env.CONTACT_TO_EMAIL || "info@electrowiremedical.com";
+  const toAddresses = (process.env.CONTACT_TO_EMAIL || "info@electrowiremedical.com")
+    .split(",")
+    .map((addr) => addr.trim())
+    .filter(Boolean);
   const fromAddress = process.env.CONTACT_FROM_EMAIL || "ElectroWire Website <onboarding@resend.dev>";
   const name = `${fname} ${lname}`.trim();
 
@@ -76,7 +80,7 @@ module.exports = async (req, res) => {
       },
       body: JSON.stringify({
         from: fromAddress,
-        to: [toAddress],
+        to: toAddresses,
         reply_to: email,
         subject: `[Website] ${role || "Contact"} inquiry from ${name || email}`,
         html,

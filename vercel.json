@@ -5,6 +5,7 @@
     { "source": "/Ifu", "destination": "/ifu", "permanent": true },
     { "source": "/IfU", "destination": "/ifu", "permanent": true },
     { "source": "/iFU", "destination": "/ifu", "permanent": true },
-    { "source": "/ifu.html", "destination": "/ifu", "permanent": true }
+    { "source": "/ifu.html", "destination": "/ifu", "permanent": true },
+    { "source": "/safety-information", "destination": "/isi", "permanent": true }
   ]
 }
